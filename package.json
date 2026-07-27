@@ -1,0 +1,13 @@
+{
+  "name": "potato-scraper",
+  "version": "1.0.0",
+  "description": "Web scraper with robots.txt compliance, rate limiting, and structured output",
+  "main": "scrape.js",
+  "scripts": {
+    "scrape": "node scrape.js",
+    "scrape:all": "node scrape.js --all"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0"
+  }
+}

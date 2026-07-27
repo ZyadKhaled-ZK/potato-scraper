@@ -1,0 +1,30 @@
+{
+  "metadata": {
+    "source": "http://books.toscrape.com/",
+    "scrapedAt": "2026-07-27T21:18:32.244Z",
+    "totalRecords": 1,
+    "userAgent": "PotatoBot/1.0 (+https://github.com/ZyadKhaled-ZK; educational scraper)",
+    "stats": {
+      "fetched": 20,
+      "skipped": 0,
+      "errors": 0,
+      "robotsBlocked": 0
+    }
+  },
+  "records": [
+    {
+      "title": "All products",
+      "price": 51.77,
+      "price_currency": "£",
+      "rating": 3,
+      "rating_word": "Three",
+      "availability": "in_stock",
+      "category": "",
+      "description": "",
+      "upc": "",
+      "image_url": "http://books.toscrape.com/media/cache/2c/da/2cdad67c44b002e7ead0cc35693c0e8b.jpg",
+      "page_url": "http://books.toscrape.com/",
+      "scraped_at": "2026-07-27T21:18:03.748Z"
+    }
+  ]
+}
