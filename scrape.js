@@ -11,10 +11,6 @@ class BookScraper extends Scraper {
     });
   }
 
-  extractRecord($, url, metadata) {
-    return null;
-  }
-
   extractAllBooks($, url) {
     const books = [];
     $('article.product_pod').each((_, el) => {
@@ -41,7 +37,7 @@ class BookScraper extends Scraper {
       books.push({
         title: this.cleaner.cleanText(title),
         price,
-        price_currency: '£',
+        price_currency: '\u00A3',
         rating,
         rating_word: ratingWord,
         availability,
@@ -55,7 +51,7 @@ class BookScraper extends Scraper {
 
   async scrape(startUrl) {
     await this.init();
-    console.log('📖 Starting book scrape...\n');
+    console.log('[*] Starting book scrape...\n');
 
     let currentUrl = startUrl || this.baseUrl;
     let page = 1;
@@ -66,7 +62,7 @@ class BookScraper extends Scraper {
 
       if (result && result.$) {
         const books = this.extractAllBooks(result.$, currentUrl);
-        console.log(`   📚 Extracted ${books.length} books from this page`);
+        console.log(`    extracted ${books.length} books from this page`);
         this.records.push(...books);
 
         const nextHref = result.$('li.next a').attr('href');
@@ -86,17 +82,31 @@ class BookScraper extends Scraper {
     }
 
     const deduplicated = this.cleaner.deduplicate(this.records, 'title');
-    console.log(`\n🔄 Deduplication: ${this.records.length} → ${deduplicated.length} unique records`);
+    console.log(`\n[i] Deduplication: ${this.records.length} -> ${deduplicated.length} unique records`);
     this.records = deduplicated;
 
-    this.save();
+    const file = this.save();
     this.printStats();
-    return this.records;
+    return { records: this.records, file };
   }
 }
 
+function parseArgs(argv) {
+  const options = {};
+  for (const arg of argv) {
+    if (arg === '--all') options.maxPages = 50;
+    const pages = arg.match(/^--pages=(\d+)$/);
+    if (pages) options.maxPages = Math.max(1, parseInt(pages[1], 10));
+    const delay = arg.match(/^--delay=(\d+)$/);
+    if (delay) options.delay = Math.max(0, parseInt(delay[1], 10));
+    const out = arg.match(/^--out=(.+)$/);
+    if (out) options.outputDir = out[1];
+  }
+  return options;
+}
+
 if (require.main === module) {
-  const scraper = new BookScraper();
+  const scraper = new BookScraper(parseArgs(process.argv.slice(2)));
   scraper.scrape().catch(err => {
     console.error('Fatal error:', err);
     process.exit(1);

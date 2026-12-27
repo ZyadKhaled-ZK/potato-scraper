@@ -10,8 +10,10 @@ class RobotsParser {
     const parsed = new URL(url);
     const robotsUrl = `${parsed.protocol}//${parsed.host}/robots.txt`;
 
-    if (this.cache.has(robotsUrl)) {
-      return this.cache.get(robotsUrl);
+    // Rules are cached per origin: every lookup (fetch, isAllowed, getCrawlDelay)
+    // uses parsed.origin as the key.
+    if (this.cache.has(parsed.origin)) {
+      return this.cache.get(parsed.origin);
     }
 
     try {
@@ -20,16 +22,16 @@ class RobotsParser {
         signal: AbortSignal.timeout(5000),
       });
       if (!res.ok) {
-        this.cache.set(robotsUrl, null);
+        this.cache.set(parsed.origin, null);
         return null;
       }
       const text = await res.text();
       const rules = this.parse(text, userAgent);
-      this.cache.set(robotsUrl, rules);
+      this.cache.set(parsed.origin, rules);
       return rules;
     } catch (err) {
       console.warn(`  [robots] Failed to fetch ${robotsUrl}: ${err.message}`);
-      this.cache.set(robotsUrl, null);
+      this.cache.set(parsed.origin, null);
       return null;
     }
   }
@@ -75,7 +77,7 @@ class RobotsParser {
 
   isAllowed(url, userAgent) {
     const parsed = new URL(url);
-    const rules = this.cache.get(`${parsed.protocol}//${parsed.host}`);
+    const rules = this.cache.get(parsed.origin);
 
     if (!rules) return true;
 
@@ -93,7 +95,7 @@ class RobotsParser {
 
   getCrawlDelay(url, userAgent, defaultDelay) {
     const parsed = new URL(url);
-    const rules = this.cache.get(`${parsed.protocol}//${parsed.host}`);
+    const rules = this.cache.get(parsed.origin);
     if (rules && rules.crawlDelay) {
       return rules.crawlDelay * 1000;
     }

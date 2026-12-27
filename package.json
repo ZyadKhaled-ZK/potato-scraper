@@ -5,7 +5,11 @@
   "main": "scrape.js",
   "scripts": {
     "scrape": "node scrape.js",
-    "scrape:all": "node scrape.js --all"
+    "scrape:all": "node scrape.js --all",
+    "test": "node --test tests/unit.test.js"
+  },
+  "engines": {
+    "node": ">=18"
   },
   "dependencies": {
     "cheerio": "^1.0.0"
